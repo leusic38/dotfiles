@@ -14,7 +14,7 @@ export PATH="$PATH:$(du "$HOME/.local/bin/" | cut -f2 | tr '\n' ':' | sed 's/:*$
 export PATH="$PATH:$(ruby -e 'print Gem.user_dir' 2>/dev/null)/bin"
 export PATH="$PATH:$HOME/.cargo/bin"
 export PATH="$PATH:$HOME/go/bin"
-export AWS_VAULT_BACKEND=keyctl  # aws-vault : jeton SSO dans le trousseau du noyau
+export AWS_VAULT_BACKEND=pass AWS_VAULT_PASS_PREFIX=aws-vault  # aws-vault : jeton SSO chiffré par pass/GPG
 
 # Applications par défaut
 export EDITOR="nvim"
