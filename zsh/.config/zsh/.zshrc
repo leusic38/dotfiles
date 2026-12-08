@@ -2,6 +2,9 @@
 
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 
+# Binaires Go (go install) : ajouté aussi ici, les terminaux ne relisent pas le profile.
+[[ ":$PATH:" != *":$HOME/go/bin:"* ]] && export PATH="$PATH:$HOME/go/bin"
+
 # Couleurs
 autoload -U colors && colors
 

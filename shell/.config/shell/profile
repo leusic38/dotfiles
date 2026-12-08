@@ -13,6 +13,7 @@ export XDG_CACHE_HOME="$HOME/.cache"
 export PATH="$PATH:$(du "$HOME/.local/bin/" | cut -f2 | tr '\n' ':' | sed 's/:*$//')"
 export PATH="$PATH:$(ruby -e 'print Gem.user_dir' 2>/dev/null)/bin"
 export PATH="$PATH:$HOME/.cargo/bin"
+export PATH="$PATH:$HOME/go/bin"
 
 # Applications par défaut
 export EDITOR="nvim"
