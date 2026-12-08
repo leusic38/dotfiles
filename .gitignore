@@ -9,6 +9,7 @@ bin/.local/bin/exec-commandAWS
 bin/.local/bin/launchSymfonyCommand
 bin/.local/bin/ipad-wifi-dns-change
 bin/.local/bin/claude-epic-status
+bin/.local/bin/aws-vault
 
 # --- Sauvegarde de config nvim contenant son propre .git : l'ajouter
 # --- creerait un gitlink casse (contenu absent de tout clone).

@@ -5,6 +5,9 @@
 # Binaires Go (go install) : ajouté aussi ici, les terminaux ne relisent pas le profile.
 [[ ":$PATH:" != *":$HOME/go/bin:"* ]] && export PATH="$PATH:$HOME/go/bin"
 
+# aws-vault : jeton SSO dans le trousseau du noyau (pas de gnome-keyring ici).
+export AWS_VAULT_BACKEND=keyctl
+
 # Couleurs
 autoload -U colors && colors
 
