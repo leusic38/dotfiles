@@ -1,0 +1,11 @@
+# AUR : appelés par les raccourcis dusk, la barre, les alias ou neovim
+yay-bin
+google-chrome
+brave-bin
+slack-desktop
+deezer-enhanced-bin
+phpstorm
+phpstorm-jre
+phpactor
+symfony-cli
+ttf-joypixels

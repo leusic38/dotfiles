@@ -1,0 +1,6 @@
+# Option : applications de bureau
+libreoffice-fresh
+libreoffice-fresh-fr
+obsidian
+gimp
+dbeaver

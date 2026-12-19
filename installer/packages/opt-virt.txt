@@ -1,0 +1,6 @@
+# Option : machines virtuelles
+qemu-full
+libvirt
+virt-manager
+edk2-ovmf
+swtpm

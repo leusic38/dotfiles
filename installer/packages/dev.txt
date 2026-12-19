@@ -1,0 +1,31 @@
+# nvim et neovimanu. Les LSP, formateurs et linters sont installés par Mason,
+# qui a besoin de node/npm, python, php/composer, java et unzip.
+neovim
+helix
+tree-sitter-cli
+nodejs
+npm
+python
+python-pip
+python-pynvim
+lua
+luarocks
+php
+php-pgsql
+php-sodium
+composer
+jdk-openjdk
+go
+prettier
+shfmt
+lazygit
+lazydocker
+docker
+docker-buildx
+docker-compose
+github-cli
+glab
+postgresql
+terraform
+ansible
+aws-cli-v2

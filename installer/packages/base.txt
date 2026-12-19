@@ -1,0 +1,30 @@
+# Système de base. Le microcode (intel-ucode/amd-ucode) et le pilote graphique
+# sont choisis par install.sh selon le matériel détecté.
+base
+base-devel
+linux
+linux-firmware
+linux-headers
+sof-firmware
+lvm2
+cryptsetup
+efibootmgr
+dosfstools
+exfatprogs
+networkmanager
+wpa_supplicant
+openssh
+sudo
+git
+stow
+curl
+wget
+man-db
+less
+reflector
+pacman-contrib
+ufw
+dnsmasq
+bind
+lsof
+usbutils

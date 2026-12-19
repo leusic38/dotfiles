@@ -1,0 +1,25 @@
+# zsh, alias, ranger et outils appelés par les scripts bin/
+zsh
+eza
+tree
+dfc
+direnv
+bat
+fzf
+jq
+ripgrep
+fd
+htop
+tmux
+ranger
+ueberzugpp
+w3m
+poppler
+zip
+unzip
+ruby
+pass
+pandoc-cli
+calcurse
+newsboat
+transmission-cli

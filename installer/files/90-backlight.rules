@@ -1,0 +1,2 @@
+# Le groupe video peut régler la luminosité, quel que soit le pilote.
+ACTION=="add", SUBSYSTEM=="backlight", RUN+="/usr/bin/chgrp video /sys/class/backlight/%k/brightness", RUN+="/usr/bin/chmod g+w /sys/class/backlight/%k/brightness"
