@@ -8,6 +8,11 @@ export XDG_CURRENT_DESKTOP=dusk
 export XDG_SESSION_TYPE=x11
 export XDG_SESSION_DESKTOP=dusk
 
+# Les services lancés par systemd ou D-Bus (portails, dunst…) n'héritent pas de
+# l'environnement de X : sans ça, ils échouent sur « cannot open display ».
+dbus-update-activation-environment --systemd DISPLAY XAUTHORITY \
+  XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP 2>/dev/null
+
 # Lancer D-Bus si ce n'est pas déjà fait
 if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
   eval "$(dbus-launch --sh-syntax --exit-with-session)"
