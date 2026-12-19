@@ -49,7 +49,7 @@ export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 
 # Ajouter les clés si pas déjà chargées
 if [ -z "$SSH_TTY" ]; then
-  ssh-add -l >/dev/null 2>&1 || ssh-add ~/.ssh/id_ed25519 ~/.ssh/id_ed25519_pgh
+  ssh-add -l >/dev/null 2>&1 || ssh-add ~/.ssh/id_ed25519 ~/.ssh/id_ed25519_pgh ~/.ssh/id_o2switch
 fi
 
 # Lancement automatique de X11 sur tty1
