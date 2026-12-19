@@ -189,6 +189,20 @@ case $gpu in *\[10de:*)
 esac
 printf '  %s\n' "${hw[@]}"
 
+say "Miroirs"
+# Ceux de l'ISO sont pris au hasard et parfois très lents. pacstrap copie cette
+# liste dans le système installé.
+if timeout 90 reflector --country France --country Germany --country Italy --age 12 \
+        --protocol https --sort rate --latest 10 --save /etc/pacman.d/mirrorlist.new 2>/dev/null \
+        && grep -q '^Server' /etc/pacman.d/mirrorlist.new; then
+    echo 'Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch' >> /etc/pacman.d/mirrorlist.new
+    mv /etc/pacman.d/mirrorlist.new /etc/pacman.d/mirrorlist
+    echo "  $(grep -c '^Server' /etc/pacman.d/mirrorlist) miroirs classés par débit"
+else
+    rm -f /etc/pacman.d/mirrorlist.new
+    warn "reflector a échoué, liste de l'ISO conservée"
+fi
+
 say "Système de base"
 # linux et le microcode sont installés ici ; l'initramfs est refait plus bas.
 mapfile -t base < <(list "$HERE/packages/base.txt")
@@ -196,10 +210,10 @@ mkdir -p "$TARGET/etc"
 echo 'KEYMAP=us' > "$TARGET/etc/vconsole.conf"   # lu dès le premier initramfs
 # Un miroir lent fait échouer pacstrap : on retente (les paquets déjà
 # téléchargés restent en cache).
-for try in 1 2 3; do
+for try in 1 2 3 4 5; do
     pacstrap -K "$TARGET" "${base[@]}" "${hw[@]}" && break
-    [ "$try" -lt 3 ] || die "téléchargement impossible, vérifie le réseau"
-    warn "nouvel essai ($try/3) dans 10 s"; sleep 10
+    [ "$try" -lt 5 ] || die "téléchargement impossible, vérifie le réseau"
+    warn "nouvel essai ($try/5) dans $((try * 15)) s"; sleep $((try * 15))
 done
 genfstab -U "$TARGET" >> "$TARGET/etc/fstab"
 

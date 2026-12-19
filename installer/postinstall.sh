@@ -50,6 +50,24 @@ export GIT_TERMINAL_PROMPT=0
 # sinon les plugins neovim exigeraient les clés SSH.
 export GIT_CONFIG_GLOBAL=/dev/null
 
+# Réessaie une commande réseau : retry ESSAIS commande...
+retry() {
+    local n=$1 try; shift
+    for ((try = 1; try <= n; try++)); do
+        "$@" && return 0
+        [ "$try" -lt "$n" ] || break
+        echo "  nouvel essai ($try/$n) dans $((try * 15)) s : $*"; sleep $((try * 15))
+    done
+    return 1
+}
+
+# git clone qui repart de zéro après un échec (un clone interrompu laisse un
+# dossier inutilisable).
+gclone() {
+    local dest=${*: -1}
+    retry 4 sh -c 'rm -rf "$1"; shift; git clone "$@"' _ "$dest" "$@"
+}
+
 packages() {
     local files=("$HERE"/packages/{desktop,terminal,dev}.txt) pkgs
     [ "$OPT_APPS" != 1 ]  || files+=("$HERE/packages/opt-apps.txt")
@@ -57,23 +75,18 @@ packages() {
     [ "$OPT_PRINT" != 1 ] || files+=("$HERE/packages/opt-print.txt")
     mapfile -t pkgs < <(list "${files[@]}")
     # Un miroir lent fait échouer pacman : on retente, il reprend où il en était.
-    local try
-    for try in 1 2 3; do
-        sudo pacman -Syu --needed --noconfirm "${pkgs[@]}" && return 0
-        echo "  nouvel essai ($try/3) dans 10 s"; sleep 10
-    done
-    return 1
+    retry 5 sudo pacman -Syu --needed --noconfirm "${pkgs[@]}"
 }
 
 clone() { # adresse, dossier
-    if [ -d "$2/.git" ]; then echo "  déjà là : $2"; else git clone "$1" "$2"; fi
+    if [ -d "$2/.git" ]; then echo "  déjà là : $2"; else gclone "$1" "$2"; fi
 }
 
 dotfiles() {
     if [ ! -d "$DOT/.git" ]; then
-        git clone "${DOTFILES_URL:-$GH/dotfiles.git}" "$DOT"
+        gclone "${DOTFILES_URL:-$GH/dotfiles.git}" "$DOT"
     fi
-    git -C "$DOT" submodule update --init --recursive
+    retry 4 git -C "$DOT" submodule update --init --recursive
     # neovimanu est un worktree de nvim-config, pas un dossier du dépôt.
     local nvim=$DOT/nvim/.config/nvim wt=$DOT/neovimanu/.config/neovimanu
     git -C "$nvim" worktree prune
@@ -153,7 +166,7 @@ repair_plugins() { # dossier contenant les plugins
 
 neovim_plugins() {
     local i lazy=$HOME/.local/share/nvim/lazy/lazy.nvim
-    [ -d "$lazy" ] || git clone --filter=blob:none --branch=stable \
+    [ -d "$lazy" ] || gclone --filter=blob:none --branch=stable \
         https://github.com/folke/lazy.nvim.git "$lazy"
     # « restore » respecte lazy-lock.json.
     # codeium demande une connexion dès son installation : sans terminal, la
@@ -223,7 +236,7 @@ services() {
 aur_helper() {
     command -v yay >/dev/null && return 0
     local tmp; tmp=$(mktemp -d)
-    git clone https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin"
+    gclone https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin"
     cd "$tmp/yay-bin"
     makepkg -si --noconfirm
     rm -rf "$tmp"
@@ -234,7 +247,7 @@ aur_packages() {
     while read -r p; do
         pacman -Qq "$p" >/dev/null 2>&1 && continue
         # --nocheck : les tests des paquets sont longs et échouent parfois (phpactor).
-        yay -S --needed --noconfirm --answerdiff None --answerclean None --mflags --nocheck "$p" </dev/null || bad+=("$p")
+        retry 2 yay -S --needed --noconfirm --answerdiff None --answerclean None --mflags --nocheck "$p" </dev/null || bad+=("$p")
     done < <(list "$HERE/packages/aur.txt")
     [ "${#bad[@]}" -eq 0 ] || { warn "non installés : ${bad[*]}"; return 1; }
 }

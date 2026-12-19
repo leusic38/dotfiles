@@ -87,7 +87,14 @@ while read -r name url branch commit; do
             continue
         fi
         echo "  clonage depuis $url ($branch)"
-        git clone --branch "$branch" "$url" "$d"
+        # Une connexion coupée en plein clone laisse un dossier inutilisable :
+        # on l'efface et on retente.
+        for try in 1 2 3 4; do
+            git clone --branch "$branch" "$url" "$d" && break
+            rm -rf "$d"
+            [ "$try" -lt 4 ] || { echo "  clonage impossible : $url" >&2; exit 1; }
+            echo "  nouvel essai ($try/4) dans $((try * 15)) s"; sleep $((try * 15))
+        done
     else
         git -C "$d" fetch --quiet origin || echo "  fetch impossible (hors ligne ?)"
     fi
