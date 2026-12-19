@@ -52,11 +52,12 @@ export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 
 # Lancement automatique de X11 sur tty1
 if [ "$(tty)" = "/dev/tty1" ] && ! pgrep -u "$USER" Xorg >/dev/null 2>&1; then
-  echo "Aucune session détectée. Laquelle lancer? [bsp|i3|dwm|dusk|awesome]"
+  # Entrée seule = dusk ; « no » (ou n, non, quelle que soit la casse) = rester
+  # dans le terminal ; tout autre nom est passé tel quel à xinitrc.
+  printf 'Session à lancer ? [dusk|dwm|awesome|xfce|no] (défaut : dusk) '
   read -r session
-  if [ -n "$session" ]; then
-    exec startx ~/.xinitrc "$session"
-  else
-    echo "X11 ne sera pas lancé"
-  fi
+  case "$session" in
+    [Nn]|[Nn][Oo]|[Nn][Oo][Nn]) echo "X11 ne sera pas lancé" ;;
+    *) exec startx ~/.xinitrc "${session:-dusk}" ;;
+  esac
 fi
