@@ -46,11 +46,9 @@ export NVM_DIR="$HOME/.config/nvm"
 
 # SSH-agent (géré par systemd user service)
 export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
-
-# Ajouter les clés si pas déjà chargées
-if [ -z "$SSH_TTY" ]; then
-  ssh-add -l >/dev/null 2>&1 || ssh-add ~/.ssh/id_ed25519 ~/.ssh/id_ed25519_pgh ~/.ssh/id_o2switch
-fi
+# Pas de ssh-add ici : ~/.ssh/config a « AddKeysToAgent yes » dans Host *,
+# chaque clé entre dans l'agent à sa première utilisation (phrase de passe
+# demandée à ce moment-là, une seule fois).
 
 # Lancement automatique de X11 sur tty1
 if [ "$(tty)" = "/dev/tty1" ] && ! pgrep -u "$USER" Xorg >/dev/null 2>&1; then
