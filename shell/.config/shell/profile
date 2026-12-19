@@ -20,7 +20,7 @@ export AWS_VAULT_BACKEND=pass AWS_VAULT_PASS_PREFIX=aws-vault  # aws-vault : jet
 export EDITOR="nvim"
 export VISUAL="nvim"
 export TERMINAL="kitty"
-export BROWSER="firefox-profile-handler.sh"
+export BROWSER="browser-profile-handler.sh"
 export BROWSER_2="google-chrome-stable"
 export BROWSER_3="brave"
 export PAGER="less"

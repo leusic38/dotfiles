@@ -2,8 +2,8 @@
 #
 # Aperçu d'un fichier Markdown dans le navigateur.
 #
-#   mdview fichier.md            demande le profil, puis ouvre un onglet
-#   mdview -p 'Manu Theia' f.md  ouvre dans ce profil, sans rien demander
+#   mdview fichier.md            demande navigateur et profil, puis ouvre
+#   mdview -p 'Manu Theia' f.md  ouvre dans ce profil Firefox, sans demander
 #   mdview -c fichier.md         ouvre dans l'instance courante, sans demander
 #   mdview -n fichier.md         rend seulement, affiche le chemin du HTML
 #
@@ -12,8 +12,8 @@
 # notes perso dans le profil de travail. Firefox 138+ fait tourner plusieurs
 # profils en parallèle, donc -P attache à celui qu'on demande ou le démarre.
 #
-# La liste des profils vient de firefox-profile-handler.sh --list-profiles :
-# elle est définie là-bas, pas dupliquée ici, et suit donc profiles.ini.
+# Le menu vient de browser-profile-handler.sh : il est défini là-bas, pas
+# dupliqué ici, et suit donc les profils de chaque navigateur installé.
 #
 # Pourquoi ne pas simplement appeler xdg-open : il passerait par ce même
 # handler, mais en avalant le code de retour — dmenu annulé avec Échap et
@@ -26,15 +26,14 @@
 # Surchargeables :
 #   MDVIEW_PROFILE   profil imposé, sans demander (vide = instance courante)
 #   MDVIEW_BROWSER   commande tenant lieu de firefox
-#   MDVIEW_PICKER    commande tenant lieu de dmenu
+#   MDVIEW_HANDLER   menu navigateur + profil (browser-profile-handler.sh)
 #   MDVIEW_OUT       dossier de sortie
 
 set -eu
 
 BROWSER_CMD="${MDVIEW_BROWSER:-firefox}"
-PICKER_CMD="${MDVIEW_PICKER:-dmenu -i -p 'Profil Firefox :'}"
 OUT_DIR="${MDVIEW_OUT:-${XDG_RUNTIME_DIR:-/tmp}/mdview}"
-HANDLER="${MDVIEW_HANDLER:-$HOME/.local/bin/firefox-profile-handler.sh}"
+HANDLER="${MDVIEW_HANDLER:-$HOME/.local/bin/browser-profile-handler.sh}"
 
 render_only=0
 ask=1
@@ -101,22 +100,15 @@ if [ "$render_only" -eq 1 ]; then
     exit 0
 fi
 
-# Demander le profil. Faute de liste ou de sélecteur, on n'invente pas : on
-# ouvre dans l'instance courante, ce que faisait firefox tout seul.
-if [ "$ask" -eq 1 ]; then
-    profiles=""
-    [ -x "$HANDLER" ] && profiles=$("$HANDLER" --list-profiles 2>/dev/null || true)
-
-    if [ -n "$profiles" ] && command -v "${PICKER_CMD%% *}" >/dev/null 2>&1; then
-        profile=$(printf '%s\n' "$profiles" | eval "$PICKER_CMD" || true)
-        if [ -z "$profile" ]; then
-            echo "annulé — la page reste disponible : $out" >&2
-            exit 0
-        fi
+# Demander navigateur et profil : browser-profile-handler.sh montre le même
+# menu que pour les liens (Firefox, Chrome, puis les autres) et lance le
+# navigateur choisi. Il sort en erreur si on annule, d'où le message.
+if [ "$ask" -eq 1 ] && [ -x "$HANDLER" ]; then
+    if ! "$HANDLER" "file://$out"; then
+        echo "annulé — la page reste disponible : $out" >&2
+        exit 0
     fi
-fi
-
-if [ -n "$profile" ]; then
+elif [ -n "$profile" ]; then
     setsid -f "$BROWSER_CMD" -P "$profile" "file://$out" >/dev/null 2>&1
 else
     setsid -f "$BROWSER_CMD" "file://$out" >/dev/null 2>&1
