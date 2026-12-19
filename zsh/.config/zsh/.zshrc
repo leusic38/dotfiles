@@ -129,3 +129,4 @@ _make() {
 # Prompt
 PROMPT=$'┏╸%F{033}%n%f@%F{045}%m%f->\x1b[3m%}%(?..%F{red}%?%f · )%F{160}%d%f\x1b[0m%}$(gitprompt)\n┗╸${VI_MODE_PROMPT} %B%F{cyan}❯%f%b '
 export PHPSTAN_CONFIG=phpstan.next.neon
+export ANDROID_HOME=~/Android/Sdk
