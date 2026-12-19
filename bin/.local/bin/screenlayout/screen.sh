@@ -15,9 +15,12 @@ while read -r line; do
 	if [[ $line =~ ^[[:alnum:]]+-[0-9].*+[[:space:]]connected ]]; then
 		monitor=$(echo "$line" | awk '{print $1}')
 		size=$(echo "$line" | grep -oP '\d{3,4}x\d{3,4}')
-		[[ $size = "1920x1080" ]] && ((++counthorizontal))
-		[[ $size = "1080x1920" ]] && ((++countvertical))
-		[[ $size = "1920x1200" ]] && ((++countxps))
+		# Même répartition que plus bas : toute autre taille prend une image horizontale
+		case $size in
+		1080x1920) ((++countvertical)) ;;
+		1920x1200) ((++countxps)) ;;
+		?*) ((++counthorizontal)) ;;
+		esac
 		orientation=$(echo "$line" | grep -oP '\d+x\d+\+\d+\+\d+' | cut -dx -f1)
 		# Store information in arrays
 		monitors+=("$monitor")
