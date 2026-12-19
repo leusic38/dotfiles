@@ -4,8 +4,6 @@ google-chrome
 brave-bin
 slack-desktop
 deezer-enhanced-bin
-phpstorm
-phpstorm-jre
 phpactor
 symfony-cli
 ttf-joypixels

@@ -12,6 +12,8 @@ FAILED=()
 OPT_APPS=0 OPT_VIRT=0 OPT_PRINT=0 SKIP_AUR=0
 # shellcheck disable=SC1091
 [ ! -r "$HERE/options.conf" ] || . "$HERE/options.conf"
+# --aur : installe aussi les paquets AUR reportés pendant l'installation.
+[ "${1:-}" != --aur ] || SKIP_AUR=0
 
 say()  { printf '\n\e[1;34m==> %s\e[0m\n' "$*"; }
 warn() { printf '\e[1;33m  ! %s\e[0m\n' "$*"; }
@@ -266,6 +268,9 @@ step "Services et shell"               services
 if [ "$SKIP_AUR" != 1 ]; then
     step "Assistant AUR (yay)"         aur_helper
     step "Paquets AUR"                 aur_packages
+else
+    say "Paquets AUR reportés"
+    echo "Sur un réseau sans quota : arch-postinstall --aur"
 fi
 
 if [ "${#FAILED[@]}" -gt 0 ]; then

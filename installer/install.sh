@@ -16,7 +16,7 @@ SHARE=/usr/local/share/arch-installer
 
 # Réponses : DISK HOSTNAME_ USERNAME_ USERPASS LUKSPASS OPT_APPS OPT_VIRT OPT_PRINT
 DISK='' HOSTNAME_='' USERNAME_='' USERPASS='' LUKSPASS=''
-OPT_APPS='' OPT_VIRT='' OPT_PRINT='' SKIP_AUR='' DOTFILES_URL='' EXTRA_CMDLINE='' UNATTENDED=0
+OPT_APPS='' OPT_VIRT='' OPT_PRINT='' SKIP_AUR='' AUR_NOW='' DOTFILES_URL='' EXTRA_CMDLINE='' UNATTENDED=0
 
 say()  { printf '\n\e[1;34m==> %s\e[0m\n' "$*"; }
 warn() { printf '\e[1;33m  ! %s\e[0m\n' "$*"; }
@@ -116,6 +116,12 @@ say "Options"
 ask_yes OPT_APPS  "LibreOffice, Obsidian, GIMP, DBeaver ?"
 ask_yes OPT_VIRT  "Machines virtuelles (QEMU, virt-manager) ?"
 ask_yes OPT_PRINT "Impression (CUPS) ?"
+# Chrome, Brave, Slack, Deezer, phpactor… : ~0,5 Go à télécharger. Sur un
+# forfait mobile, on peut les installer plus tard avec « arch-postinstall --aur ».
+if [ -z "$SKIP_AUR" ]; then
+    ask_yes AUR_NOW "Paquets AUR maintenant (Chrome, Brave, Slack, Deezer… ~0,5 Go) ?"
+    SKIP_AUR=$((1 - AUR_NOW))
+fi
 
 echo
 lsblk -po NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS "$DISK"

@@ -2,6 +2,7 @@
 zsh
 eza
 tree
+rsync
 dfc
 direnv
 bat
