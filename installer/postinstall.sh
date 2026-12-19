@@ -56,7 +56,13 @@ packages() {
     [ "$OPT_VIRT" != 1 ]  || files+=("$HERE/packages/opt-virt.txt")
     [ "$OPT_PRINT" != 1 ] || files+=("$HERE/packages/opt-print.txt")
     mapfile -t pkgs < <(list "${files[@]}")
-    sudo pacman -Syu --needed --noconfirm "${pkgs[@]}"
+    # Un miroir lent fait échouer pacman : on retente, il reprend où il en était.
+    local try
+    for try in 1 2 3; do
+        sudo pacman -Syu --needed --noconfirm "${pkgs[@]}" && return 0
+        echo "  nouvel essai ($try/3) dans 10 s"; sleep 10
+    done
+    return 1
 }
 
 clone() { # adresse, dossier

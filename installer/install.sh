@@ -194,7 +194,13 @@ say "Système de base"
 mapfile -t base < <(list "$HERE/packages/base.txt")
 mkdir -p "$TARGET/etc"
 echo 'KEYMAP=us' > "$TARGET/etc/vconsole.conf"   # lu dès le premier initramfs
-pacstrap -K "$TARGET" "${base[@]}" "${hw[@]}"
+# Un miroir lent fait échouer pacstrap : on retente (les paquets déjà
+# téléchargés restent en cache).
+for try in 1 2 3; do
+    pacstrap -K "$TARGET" "${base[@]}" "${hw[@]}" && break
+    [ "$try" -lt 3 ] || die "téléchargement impossible, vérifie le réseau"
+    warn "nouvel essai ($try/3) dans 10 s"; sleep 10
+done
 genfstab -U "$TARGET" >> "$TARGET/etc/fstab"
 
 say "Configuration"
