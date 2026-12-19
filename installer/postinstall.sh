@@ -28,20 +28,17 @@ step() { # nom, fonction
 }
 
 [ "$(id -u)" -ne 0 ] || { echo "à lancer avec ton compte, pas en root" >&2; exit 1; }
-# Pas « sudo -v » : il exige un mot de passe dès qu'une seule règle en demande un.
+# Un seul mot de passe pour toute la durée du script. On ne compte pas sur la
+# mémoire de sudo : elle a expiré en pleine installation lors des tests, et les
+# demandes restées sans réponse ont verrouillé le compte (pam_faillock).
+# Droit sans mot de passe temporaire, retiré en quittant, même sur erreur.
+# Sous install.sh, ce droit existe déjà : sudo ne demande donc rien.
+TMPSUDO=/etc/sudoers.d/99-arch-postinstall
 sudo true || exit 1
-# Garde l'autorisation active pendant les longues compilations.
-# Le sleep est arrêté avec lui : sinon il garderait le disque occupé.
-(
-    trap 'kill "$s" 2>/dev/null; exit 0' TERM
-    while kill -0 $$ 2>/dev/null; do
-        sudo -n true 2>/dev/null
-        sleep 60 & s=$!
-        wait "$s"
-    done
-) >/dev/null 2>&1 &
-KEEPALIVE=$!
-trap 'kill "$KEEPALIVE" 2>/dev/null' EXIT
+printf '%s ALL=(ALL:ALL) NOPASSWD: ALL\n' "$USER" | sudo install -m 440 /dev/stdin "$TMPSUDO" || exit 1
+sudo visudo -cqf "$TMPSUDO" || { sudo rm -f "$TMPSUDO"; exit 1; }
+trap 'sudo rm -f "$TMPSUDO"' EXIT
+trap 'exit 130' INT TERM HUP
 
 # Les dépôts gardent leur adresse SSH, mais le téléchargement passe en HTTPS :
 # aucune clé SSH n'est nécessaire. Valable pour ce script et ses enfants.
@@ -134,6 +131,20 @@ suckless() {
 
 # Les plugins sont téléchargés maintenant, tant que git passe en HTTPS.
 # Mason installe ensuite les LSP à la première ouverture de chaque neovim.
+# Une coupure réseau pendant un clonage partiel peut laisser un plugin réduit à
+# son .git : le gestionnaire le croit installé et ne le retélécharge jamais.
+# « reset --hard » redemande au serveur les fichiers manquants.
+repair_plugins() { # dossier contenant les plugins
+    local d
+    for d in "$1"/*/; do
+        [ -d "$d/.git" ] || continue
+        if ! git -C "$d" diff --quiet HEAD 2>/dev/null || [ -z "$(git -C "$d" ls-files -- . | head -n1)" ]; then
+            echo "  réparation : $(basename "$d")"
+            git -C "$d" reset -q --hard HEAD
+        fi
+    done
+}
+
 neovim_plugins() {
     local i lazy=$HOME/.local/share/nvim/lazy/lazy.nvim
     [ -d "$lazy" ] || git clone --filter=blob:none --branch=stable \
@@ -147,13 +158,24 @@ neovim_plugins() {
     [ "$(find "$(dirname "$lazy")" -mindepth 1 -maxdepth 1 -type d | wc -l)" -gt 20 ]
     # neovimanu installe au démarrage ; les passes suivantes reprennent ce
     # qu'une coupure réseau a interrompu. E5113 = init.lua n'est pas allé au bout.
+    repair_plugins "$(dirname "$lazy")"
     for i in 1 2 3 4 5; do
         echo "  neovimanu, passe $i"
+        repair_plugins "$HOME/.local/share/neovimanu/site/pack/core/opt"
         if timeout 600 env NVIM_APPNAME=neovimanu nvim --headless +qa </dev/null 2>&1 \
             | tee /dev/stderr | grep -q E5113; then continue; fi
         return 0
     done
     return 1
+}
+
+# Celles de ta machine actuelle. phpactor (AUR) ne compile pas sans iconv.
+php_extensions() {
+    local ext
+    for ext in iconv pdo_mysql pdo_pgsql pgsql sodium; do   # curl et zip : déjà actives
+        echo "extension=$ext"
+    done | sudo install -Dm 644 /dev/stdin /etc/php/conf.d/50-extensions.ini
+    php -m | grep -qx iconv
 }
 
 # screen.sh tire ses fonds au hasard dans ces dossiers et échoue s'ils manquent.
@@ -217,6 +239,7 @@ step "Liens de configuration"          links
 step "Clavier frqw"                    keyboard
 step "dusk, dmenu, st, slock"          suckless
 step "Plugins neovim"                  neovim_plugins
+step "Extensions PHP"                  php_extensions
 step "Fonds d'écran"                    wallpapers
 step "Fichiers système"                system_files
 step "Téléphone Android"               android
