@@ -1,7 +1,9 @@
 #!/bin/sh
+# checkupdates : 0 = mises à jour, 2 = aucune, 1 = échec (réseau…) → rien afficher
 updates=$(checkupdates 2>/dev/null)
+[ $? -eq 1 ] && exit 1
 countlinux=$(printf '%s' "$updates" | grep -c "linux ")
-[ $countlinux -gt 0 ] && haslinux='🐧' || haslinux=''
+[ "$countlinux" -gt 0 ] && haslinux='🐧' || haslinux=''
 pacCount=$(printf '%s' "$updates" | grep -Fcv "[ignored]")
-aurCount=$(yay -Qua | grep -Fcv "[ignored]")
-[ $pacCount ] >0 || [ $aurCount ] >0 && printf "$haslinux$pacCount📦$aurCount"
+aurCount=$(yay -Qua 2>/dev/null | grep -Fcv "[ignored]")
+printf "%s%s📦%s" "$haslinux" "$pacCount" "$aurCount"

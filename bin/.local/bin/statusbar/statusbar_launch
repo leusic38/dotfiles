@@ -11,6 +11,17 @@ sleep 0.5
 
 SETSTATUS="duskc --ignore-reply run_command setstatus"
 
+# Pour les modules qui ont besoin du réseau : au login, le réseau n'est souvent
+# pas encore prêt. On réessaie toutes les minutes (30 fois max) tant que le
+# module ne renvoie rien, au lieu d'attendre le prochain cycle d'une heure.
+setstatus_retry() {
+	for _ in $(seq 30); do
+		out=$("$2")
+		[ -n "$out" ] && { $SETSTATUS "$1" "$out"; return; }
+		sleep 60
+	done
+}
+
 
 secs=0
 while true; do
@@ -27,8 +38,8 @@ while true; do
 	fi
 
 	if [ $((secs % 3600)) -eq 1 ]; then
-		$SETSTATUS 4 "$(~/.local/bin/statusbar/sysupdatemod/sysupdate)" &
-		$SETSTATUS 5 "$(~/.local/bin/statusbar/weathermod/weather)" &
+		setstatus_retry 4 ~/.local/bin/statusbar/sysupdatemod/sysupdate &
+		setstatus_retry 5 ~/.local/bin/statusbar/weathermod/weather &
 	fi
 
 	if [ $((secs % 1800)) -eq 30 ]; then
