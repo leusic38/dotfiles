@@ -33,6 +33,10 @@ while true; do
 	$SETSTATUS 7 "$(~/.local/bin/statusbar/networkmod/network)" &
 	$SETSTATUS 8 "$(~/.local/bin/statusbar/batterymod/battery_status)" &
 
+	if [ $((secs % 10)) -eq 2 ]; then
+		$SETSTATUS 11 "$(~/.local/bin/statusbar/mailmod/mail)" &
+	fi
+
 	if [ $((secs % 30)) -eq 0 ]; then
 		$SETSTATUS 0 "$(~/.local/bin/statusbar/clockmod/clock)" &
 	fi

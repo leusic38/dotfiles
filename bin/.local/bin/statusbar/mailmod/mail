@@ -1,0 +1,40 @@
+#!/bin/sh
+# Messages non lus dans Thunderbird. Thunderbird tient le compteur de chaque
+# dossier dans folderCache.json : on le lit, sans aucun accès réseau, ce qui
+# permet de rafraîchir souvent. Seule la boîte de réception de chaque compte
+# est comptée (ni spam, ni archives).
+#
+# Usage : mail           → « 📧 N » pour la barre
+#         mail --detail  → une ligne « compte : N » par compte
+# Si Thunderbird est fermé, les compteurs ne bougent plus : « 💤 » le signale.
+
+tbdir="$HOME/.config/thunderbird"
+profil=$(awk -F= '/^\[Install/{i=1;next} /^\[/{i=0} i&&$1=="Default"{print $2;exit}' "$tbdir/profiles.ini" 2>/dev/null)
+p="$tbdir/$profil"
+cache="$p/folderCache.json"
+prefs="$p/prefs.js"
+[ -n "$profil" ] && [ -r "$cache" ] && [ -r "$prefs" ] || exit 0
+
+pref() { sed -n "s/^user_pref(\"$1\", \"\(.*\)\");\$/\1/p" "$prefs"; }
+
+total=0
+detail=""
+for acc in $(pref 'mail\.accountmanager\.accounts' | tr ',' ' '); do
+	srv=$(pref "mail\.account\.$acc\.server")
+	[ "$(pref "mail\.server\.$srv\.type")" = none ] && continue # Dossiers locaux
+	nom=$(pref "mail\.server\.$srv\.name")
+	dir=$(pref "mail\.server\.$srv\.directory-rel" | sed "s|^\[ProfD\]|$p/|")
+	n=$(jq -r --arg a "$dir/INBOX.msf" --arg b "$dir/Inbox.msf" \
+		'(.[$a] // .[$b] // {}) | [(.totalUnreadMsgs // 0), 0] | max' "$cache")
+	total=$((total + n))
+	detail="$detail$nom : $n
+"
+done
+
+if [ "$1" = --detail ]; then
+	printf '%s' "$detail"
+	pgrep -x thunderbird >/dev/null || echo "(Thunderbird fermé : compteurs figés)"
+else
+	pgrep -x thunderbird >/dev/null && etat="" || etat="💤"
+	printf '📧 %s%s' "$total" "$etat"
+fi

@@ -1,0 +1,6 @@
+#!/bin/sh
+case $BLOCK_BUTTON in
+1) ~/.local/bin/mail-open ;;
+2) notify-send "📧 Non lus par compte" "$(~/.local/bin/statusbar/mailmod/mail --detail)" ;;
+3) setsid -f thunderbird -compose >/dev/null 2>&1 ;;
+esac

@@ -29,6 +29,10 @@ x-scheme-handler/jetbrains=jetbrainsd.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 x-scheme-handler/slack=slack.desktop
 x-scheme-handler/deezer=deezer-enhanced.desktop
+x-scheme-handler/mailto=org.mozilla.Thunderbird.desktop
+x-scheme-handler/mid=org.mozilla.Thunderbird.desktop
+message/rfc822=org.mozilla.Thunderbird.desktop
+x-scheme-handler/net.thunderbird=org.mozilla.Thunderbird.desktop
 
 [Added Associations]
 image/jpeg=okularApplication_kimgio.desktop;nsxiv.desktop;gimp.desktop;
@@ -50,3 +54,7 @@ application/x-extension-xhtml=google-chrome.desktop;browser-profile-handler.desk
 application/x-extension-xht=google-chrome.desktop;browser-profile-handler.desktop;firefox.desktop;
 text/plain=okularApplication_txt.desktop;
 application/x-php=phpstorm-url-handler.desktop;
+x-scheme-handler/mailto=org.mozilla.Thunderbird.desktop;
+x-scheme-handler/mid=org.mozilla.Thunderbird.desktop;
+message/rfc822=org.mozilla.Thunderbird.desktop;
+x-scheme-handler/net.thunderbird=org.mozilla.Thunderbird.desktop;
