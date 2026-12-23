@@ -15,13 +15,18 @@ TZONE=Europe/Paris
 SHARE=/usr/local/share/arch-installer
 
 # Réponses : DISK HOSTNAME_ USERNAME_ USERPASS LUKSPASS OPT_APPS OPT_VIRT OPT_PRINT
+#            (tests) SKIP_AUR CACHE_SERVER DOTFILES_URL EXTRA_CMDLINE
 DISK='' HOSTNAME_='' USERNAME_='' USERPASS='' LUKSPASS=''
-OPT_APPS='' OPT_VIRT='' OPT_PRINT='' SKIP_AUR='' AUR_NOW='' DOTFILES_URL='' EXTRA_CMDLINE='' UNATTENDED=0
+OPT_APPS='' OPT_VIRT='' OPT_PRINT='' SKIP_AUR='' AUR_NOW='' CACHE_SERVER='' DOTFILES_URL='' EXTRA_CMDLINE='' UNATTENDED=0
 
 say()  { printf '\n\e[1;34m==> %s\e[0m\n' "$*"; }
 warn() { printf '\e[1;33m  ! %s\e[0m\n' "$*"; }
 die()  { printf '\e[1;31mERREUR : %s\e[0m\n' "$*" >&2; exit 1; }
 list() { grep -hvE '^[[:space:]]*(#|$)' "$@"; }
+# Tests en VM : CACHE_SERVER (fichier de réponses) pointe vers le cache pacman
+# de la machine hôte. pacman l'essaie avant les miroirs, puis le retire à la fin.
+cache_on()  { [ -z "$CACHE_SERVER" ] || sed -i "/^\[\(core\|extra\|multilib\)\]\$/a CacheServer = $CACHE_SERVER" "$1"; }
+cache_off() { [ -z "$CACHE_SERVER" ] || sed -i "\#^CacheServer = $CACHE_SERVER\$#d" "$1"; }
 trap 'printf "\n\e[1;31mÉchec ligne %s. Journal : %s\e[0m\n" "$LINENO" "$LOG" >&2' ERR
 
 if [ "${1:-}" = --answers ]; then
@@ -213,6 +218,7 @@ say "Système de base"
 # linux et le microcode sont installés ici ; l'initramfs est refait plus bas.
 mapfile -t base < <(list "$HERE/packages/base.txt")
 mkdir -p "$TARGET/etc"
+cache_on /etc/pacman.conf
 echo 'KEYMAP=us' > "$TARGET/etc/vconsole.conf"   # lu dès le premier initramfs
 # Un miroir lent fait échouer pacstrap : on retente (les paquets déjà
 # téléchargés restent en cache).
@@ -231,6 +237,7 @@ echo "$HOSTNAME_" > "$TARGET/etc/hostname"
 printf '127.0.0.1 localhost\n::1 localhost\n127.0.1.1 %s\n' "$HOSTNAME_" > "$TARGET/etc/hosts"
 sed -i 's/^#Color/Color/' "$TARGET/etc/pacman.conf"
 sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' "$TARGET/etc/pacman.conf"
+cache_on "$TARGET/etc/pacman.conf"
 sed -i 's/^HOOKS=.*/HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block sd-encrypt lvm2 filesystems fsck)/' \
     "$TARGET/etc/mkinitcpio.conf"
 arch-chroot "$TARGET" hwclock --systohc || warn "horloge matérielle non réglée"
@@ -275,6 +282,7 @@ chmod 440 "$TMPSUDO"
 post=0
 arch-chroot "$TARGET" runuser -l "$USERNAME_" -c "$SHARE/postinstall.sh" || post=$?
 rm -f "$TMPSUDO"
+cache_off "$TARGET/etc/pacman.conf"
 
 if [ "$post" -eq 0 ]; then
     say "Installation terminée"
