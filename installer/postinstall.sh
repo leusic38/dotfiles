@@ -89,12 +89,12 @@ dotfiles() {
         gclone "${DOTFILES_URL:-$GH/dotfiles.git}" "$DOT"
     fi
     retry 4 git -C "$DOT" submodule update --init --recursive
-    # neovimanu est un worktree de nvim-config, pas un dossier du dépôt.
-    local nvim=$DOT/nvim/.config/nvim wt=$DOT/neovimanu/.config/neovimanu
+    # with-lazyvim est un worktree de nvim-config, pas un dossier du dépôt.
+    local nvim=$DOT/nvim/.config/nvim wt=$DOT/with-lazyvim/.config/with-lazyvim
     git -C "$nvim" worktree prune
     if [ ! -e "$wt/.git" ]; then
         mkdir -p "$(dirname "$wt")"
-        git -C "$nvim" worktree add "$wt" sans-lazyvim
+        git -C "$nvim" worktree add "$wt" with-lazyvim
     fi
 }
 
@@ -106,7 +106,7 @@ links() {
     install -d -m 700 "$HOME/.ssh"
     cd "$DOT"
     local pkgs=(awesome bin cargo dunst dusk git gtk-3.0 gtk-4.0 helix i3 i3status-rust ideavim
-        kitty mimeapps neovimanu nvim ranger shell sql_formatter systemd x11 zsh)
+        kitty mimeapps nvim ranger shell sql_formatter systemd with-lazyvim x11 zsh)
     local backup p f dest
     backup=$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)
     for p in "${pkgs[@]}"; do
@@ -167,23 +167,23 @@ repair_plugins() { # dossier contenant les plugins
 }
 
 neovim_plugins() {
-    local i lazy=$HOME/.local/share/nvim/lazy/lazy.nvim
+    local i lazy=$HOME/.local/share/with-lazyvim/lazy/lazy.nvim
     [ -d "$lazy" ] || gclone --filter=blob:none --branch=stable \
         https://github.com/folke/lazy.nvim.git "$lazy"
     # « restore » respecte lazy-lock.json.
     # codeium demande une connexion dès son installation : sans terminal, la
     # question bloquerait tout. On répond « annuler » à toute question.
-    timeout 900 nvim --headless \
+    timeout 900 env NVIM_APPNAME=with-lazyvim nvim --headless \
         --cmd 'lua vim.ui.select=function(_,_,cb) cb(nil) end; vim.ui.input=function(_,cb) cb(nil) end; vim.fn.inputlist=function() return 0 end' \
         "+Lazy! restore" +qa </dev/null
     [ "$(find "$(dirname "$lazy")" -mindepth 1 -maxdepth 1 -type d | wc -l)" -gt 20 ]
-    # neovimanu installe au démarrage ; les passes suivantes reprennent ce
+    # nvim (vim.pack) installe au démarrage ; les passes suivantes reprennent ce
     # qu'une coupure réseau a interrompu. E5113 = init.lua n'est pas allé au bout.
     repair_plugins "$(dirname "$lazy")"
     for i in 1 2 3 4 5; do
-        echo "  neovimanu, passe $i"
-        repair_plugins "$HOME/.local/share/neovimanu/site/pack/core/opt"
-        if timeout 600 env NVIM_APPNAME=neovimanu nvim --headless +qa </dev/null 2>&1 \
+        echo "  nvim, passe $i"
+        repair_plugins "$HOME/.local/share/nvim/site/pack/core/opt"
+        if timeout 600 nvim --headless +qa </dev/null 2>&1 \
             | tee /dev/stderr | grep -q E5113; then continue; fi
         return 0
     done

@@ -43,7 +43,9 @@ mimeapps/.local/share/applications/claude-code-url-handler.desktop
 # Le favori ' (derniere position) est reecrit par ranger a chaque sortie
 ranger/.config/ranger/bookmarks
 
-# neovimanu : worktree de nvim-config (branche sans-lazyvim), versionné là-bas
+# with-lazyvim : worktree de nvim-config (branche with-lazyvim), versionné là-bas
+with-lazyvim/.config/with-lazyvim/
+# neovimanu : ancien worktree (branche sans-lazyvim, fusionnée dans main)
 neovimanu/.config/neovimanu/
 
 # --- Config locale non versionnee
