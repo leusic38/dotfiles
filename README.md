@@ -65,8 +65,8 @@ plugins restent vides, sans message d'erreur. Six sous-modules :
 ```bash
 cd ~/dotfiles
 stow -t ~ awesome bin cargo dunst dusk gtk-3.0 gtk-4.0 helix i3 i3status-rust \
-          ideavim kitty mimeapps neovimanu nvim ranger shell sql_formatter \
-          systemd x11 zsh
+          ideavim kitty mimeapps nvim ranger shell sql_formatter \
+          systemd with-lazyvim x11 zsh
 ```
 
 `stow` **refuse de remplacer un vrai fichier**. Sur une Arch fraîche, `~/.profile`
@@ -253,8 +253,8 @@ fournit.
 | `zsh` | `.zshenv` (définit `ZDOTDIR`), `.zshrc`, `.zprofile`, thème, 3 plugins |
 | `kitty` | terminal (police JetBrainsMono NF) |
 | `ranger` | gestionnaire de fichiers, 2 plugins |
-| `nvim` | config Neovim principale (sous-module, base LazyVim) |
-| `neovimanu` | seconde config Neovim, indépendante |
+| `nvim` | config Neovim principale (sous-module, sans LazyVim) |
+| `with-lazyvim` | ancienne config Neovim LazyVim (worktree de `nvim-config`, alias `nl`) |
 | `helix` | éditeur alternatif |
 | `dunst` | notifications |
 | `i3status-rust` | barre de statut |

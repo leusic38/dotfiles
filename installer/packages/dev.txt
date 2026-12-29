@@ -1,4 +1,4 @@
-# nvim et neovimanu. Les LSP, formateurs et linters sont installés par Mason,
+# nvim et with-lazyvim. Les LSP, formateurs et linters sont installés par Mason,
 # qui a besoin de node/npm, python, php/composer, java et unzip.
 neovim
 helix
